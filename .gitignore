@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# tooling cache
+.eslintcache
+.cache/
+coverage/
+.vitest/
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+__pycache__/
+*.pyc

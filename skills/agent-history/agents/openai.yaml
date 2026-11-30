@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Agent History'
+  short_description: 'Search past agent conversations'
+  default_prompt: 'Use $agent-history to find and read earlier Claude Code conversations from any of my Macs.'

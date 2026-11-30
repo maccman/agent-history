@@ -1,0 +1,73 @@
+{
+  "name": "agent-history",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Search your Claude Code, Codex and Antigravity conversations from every Mac, synced through iCloud Drive with a local SQLite index",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "antigravity",
+    "agents",
+    "search",
+    "sqlite",
+    "icloud"
+  ],
+  "author": "Alex MacCaw",
+  "license": "MIT",
+  "homepage": "https://github.com/maccman/agent-history#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maccman/agent-history.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maccman/agent-history/issues"
+  },
+  "type": "module",
+  "os": [
+    "darwin"
+  ],
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.15"
+  },
+  "bin": {
+    "agent-history": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm build && vitest run",
+    "test:watch": "vitest",
+    "agent-history": "tsx src/cli.ts",
+    "info": "tsx src/cli.ts info",
+    "sync": "tsx src/cli.ts sync",
+    "search": "tsx src/cli.ts search"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "@typescript-eslint/eslint-plugin": "^8.18.2",
+    "@typescript-eslint/parser": "^8.18.2",
+    "eslint": "^9.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.2",
+    "vitest": "^3.2.4"
+  }
+}
