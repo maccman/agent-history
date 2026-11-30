@@ -36,7 +36,8 @@ then `install --yes`, which:
 
 - runs `sync` once a day through launchd (09:00, or `--at HH:MM`)
 - adds a Claude Code `Stop` hook that syncs a session as each turn ends
-- links the skill into `~/.agents/skills` and `~/.codex/skills`
+- links the skill into `~/.claude/skills`, `~/.agents/skills` and
+  `~/.codex/skills` (whichever exist), replacing links to an older checkout
 
 `node dist/cli.js install` without `--yes` only prints that plan, and
 `uninstall --yes` undoes it. Each Mac gets its own folder in the mirror and

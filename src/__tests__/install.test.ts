@@ -43,12 +43,56 @@ describe('hook settings', () => {
     const twice = _test.withHook(once, 'node cli.js hook # agent-history')
     expect(twice.theme).toBe('dark')
     expect(twice.hooks?.Stop).toHaveLength(2)
+    const moved = _test.withHook(twice, 'node /new/cli.js hook # agent-history')
+    expect(moved.hooks?.Stop).toHaveLength(2)
+    expect(JSON.stringify(moved)).not.toContain('node cli.js')
+    expect(JSON.stringify(moved)).toContain('/new/cli.js')
     const removed = _test.withoutHook(twice)
     expect(removed.hooks?.Stop).toEqual([{ hooks: [{ command: 'say done' }] }])
   })
 })
 
 describe('install and uninstall', () => {
+  it('moves an older hook and skill link to this checkout', () => {
+    const settingsFile = path.join(home, '.claude', 'settings.json')
+    const before = fs.readFileSync(settingsFile, 'utf8')
+    const link = path.join(home, '.agents', 'skills', 'agent-history')
+    fs.writeFileSync(
+      settingsFile,
+      JSON.stringify({
+        hooks: {
+          Stop: [
+            {
+              hooks: [
+                {
+                  type: 'command',
+                  command: 'node /old/agent-history-db/dist/cli.js hook',
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    )
+    fs.symlinkSync('/old/agent-history-db/skills/agent-history', link)
+
+    installCommand({ yes: true }, paths)
+    const settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8')) as {
+      hooks: { Stop: Array<{ hooks: Array<{ command: string }> }> }
+    }
+    const commands = settings.hooks.Stop.flatMap((g) =>
+      g.hooks.map((h) => h.command),
+    )
+    expect(commands).toHaveLength(1)
+    expect(commands[0]).toContain('# agent-history')
+    expect(commands[0]).not.toContain('/old/')
+    expect(fs.readlinkSync(link)).not.toContain('/old/')
+    expect(fs.readlinkSync(link)).toMatch(/skills\/agent-history$/)
+
+    uninstallCommand({ yes: true }, paths)
+    fs.writeFileSync(settingsFile, before)
+  })
+
   it('only previews without --yes', () => {
     installCommand({}, paths)
     expect(
