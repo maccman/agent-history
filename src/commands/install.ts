@@ -29,6 +29,7 @@ function targets(paths: Paths): Targets {
     plist: path.join(paths.home, 'Library', 'LaunchAgents', `${LABEL}.plist`),
     claudeSettings: path.join(paths.home, '.claude', 'settings.json'),
     skillLinks: [
+      path.join(paths.home, '.claude', 'skills', 'agent-history'),
       path.join(paths.home, '.agents', 'skills', 'agent-history'),
       path.join(paths.home, '.codex', 'skills', 'agent-history'),
     ].filter((p) => fs.existsSync(path.dirname(p))),
@@ -89,16 +90,15 @@ type Settings = {
   >
 } & Record<string, unknown>
 
+/**
+ * Settings with exactly one agent-history Stop hook, running `command`. An
+ * older hook, such as one from a checkout that has since moved, is replaced.
+ */
 function withHook(settings: Settings, command: string): Settings {
-  const next: Settings = JSON.parse(JSON.stringify(settings)) as Settings
+  const next = withoutHook(settings)
   next.hooks = next.hooks ?? {}
   const stop = (next.hooks.Stop = next.hooks.Stop ?? [])
-  const present = stop.some((g) =>
-    g.hooks?.some((h) => h.command?.includes(HOOK_MARKER)),
-  )
-  if (!present) {
-    stop.push({ hooks: [{ type: 'command', command, timeout: 10 }] })
-  }
+  stop.push({ hooks: [{ type: 'command', command, timeout: 10 }] })
   return next
 }
 
@@ -189,14 +189,37 @@ export function installCommand(
     JSON.stringify(withHook(settings, hookCommand(t)), null, 2) + '\n',
   )
 
+  const skill = path.join(t.repo, 'skills', 'agent-history')
   for (const link of t.skillLinks) {
-    if (!fs.existsSync(link)) {
-      fs.symlinkSync(path.join(t.repo, 'skills', 'agent-history'), link)
-    }
+    linkSkill(link, skill)
   }
   for (const s of steps) {
     console.log(`done: ${s}`)
   }
+}
+
+/**
+ * Point `link` at this checkout's skill. A link to another checkout is
+ * replaced; a real folder there is left alone.
+ */
+function linkSkill(link: string, skill: string): void {
+  let st: fs.Stats | null = null
+  try {
+    st = fs.lstatSync(link)
+  } catch {
+    // not there yet
+  }
+  if (st && !st.isSymbolicLink()) {
+    console.error(`left ${link} alone: it's a folder, not a link`)
+    return
+  }
+  if (st) {
+    if (fs.readlinkSync(link) === skill) {
+      return
+    }
+    fs.unlinkSync(link)
+  }
+  fs.symlinkSync(skill, link)
 }
 
 export function uninstallCommand(

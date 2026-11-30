@@ -225,7 +225,8 @@ meaningful words using Reciprocal Rank Fusion.
   that runs `agent-history hook`. The hook reads the session id from stdin,
   starts a background sync of that session and returns in about 50 ms, so
   Claude Code scratchpad files are copied before a reboot clears them.
-- links the skill into `~/.agents/skills` and `~/.codex/skills`
+- links the skill into `~/.claude/skills`, `~/.agents/skills` and
+  `~/.codex/skills` (whichever exist), replacing links to an older checkout
 
 `agent-history install` without `--yes` only prints the plan;
 `agent-history uninstall --yes` removes all three and leaves the mirror and
