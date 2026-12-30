@@ -1,9 +1,14 @@
 ---
 name: agent-history
-description: Search and read past agent conversations (Claude Code, Codex and Antigravity sessions and their subagents from every Mac, plus imported ChatGPT chats) through the local agent-history index. Use when the user asks what was done or decided in an earlier session, wants to pull in a previous conversation, a file it produced, or a Google Sheet or PR it made, asks "when did we…", "find the chat where…", "what did we do in <repo> last week", or wants context from another computer's sessions.
+description: Search past agent conversations and imported ChatGPT chats only when the user explicitly invokes agent-history.
+disable-model-invocation: true
 ---
 
 # Agent History
+
+Use this skill only if the user asks for it by name in this turn, such as
+`$agent-history` in Codex or `/agent-history` in Claude Code. Never infer
+permission from a question about past work.
 
 Each Mac exports its Claude Code, Codex and Antigravity conversations,
 trimmed and redacted, to iCloud Drive (`~/Library/Mobile Documents/com~apple~CloudDocs/AgentHistory`).
