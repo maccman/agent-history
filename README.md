@@ -103,6 +103,9 @@ an export with an unreadable config stops rather than run without it.
 
 ## Skill
 
+Invoke the skill explicitly with `$agent-history` in Codex or `/agent-history`
+in Claude Code. Asking about past work alone won't trigger it.
+
 [`skills/agent-history`](skills/agent-history) is self-contained; `install`
 links it. Its `scripts/agent-history.sh` runs the CLI from `PATH`, or from
 the checkout the skill is linked from.
